@@ -15,8 +15,20 @@ services:
     tmpfs:
       - /usr/local/cuda/compat
     environment:
+      - HF_TOKEN=${HF_TOKEN}
       - HF_HOME=/data/models/huggingface
       - TRANSFORMERS_CACHE=/data/models/huggingface
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-    command: -hf ggml-org/gemma-4-E4B-it-GGUF -a gemma-builder --host 0.0.0.0 --port 8089 -ngl 99 -c 524288 -fa on --jinja -b 8192 -ub 4096 --cache-type-k q8_0 --cache-type-v q8_0 -np 4 --api-key 04171500d402d81306e207325ea41f37a1a3c856f44cfa465a081982c91cc2c3
+    command: >
+      -m /data/models/huggingface/hub/models--ggml-org--gemma-4-26B-A4B-it-GGUF/snapshots/ae4d537a6345467d1c86bb5cc0d4505ff3ebe0f3/gemma-4-26B-A4B-it-Q4_K_M.gguf 
+      --mmproj /data/models/huggingface/hub/models--ggml-org--gemma-4-26B-A4B-it-GGUF/snapshots/ae4d537a6345467d1c86bb5cc0d4505ff3ebe0f3/mmproj-gemma-4-26B-A4B-it-Q8_0.gguf
+      -a gemma-builder 
+      --host 0.0.0.0 
+      --port 8089 
+      -ngl 12 
+      -c 65536 
+      -fa on 
+      --jinja 
+      --cache-type-k q4_0 
+      --cache-type-v q4_0
