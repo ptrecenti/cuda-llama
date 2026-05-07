@@ -1,0 +1,31 @@
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13 
+    container_name: llama-server
+    network_mode: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - $HOME/.cache/huggingface:/data/models/huggingface
+    tmpfs:
+      - /usr/local/cuda/compat
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+      - HF_HOME=/data/models/huggingface
+      - TRANSFORMERS_CACHE=/data/models/huggingface
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    command: >
+      -hf ggml-org/gemma-4-E4B-it-GGUF
+      -a gemma-builder 
+      --host 0.0.0.0 
+      --port 8089 
+      -fa on 
+      --jinja 
+      --cache-type-k q4_0 
+      --cache-type-v q4_0
