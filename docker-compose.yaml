@@ -1,1 +1,40 @@
-docker-compose.qwen3.yaml
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13 
+    container_name: llama-server
+    network_mode: host
+    shm_size: '16gb'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - $HOME/.cache/huggingface:/data/models/huggingface
+    tmpfs:
+      - /usr/local/cuda/compat
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+      - HF_HOME=/data/models/huggingface
+      - TRANSFORMERS_CACHE=/data/models/huggingface
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    command: >
+      -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_XL
+      --alias "qwen36s"
+      --host 0.0.0.0 
+      --port 8089 
+      -ngl 18
+      -c 131072
+      --image-min-tokens 1024
+      --threads 8
+      --threads-batch 8
+      -fa on
+      --parallel 1
+      --jinja
+      --cache-type-k q4_0 
+      --cache-type-v q4_0
+      --ctx-checkpoints 1
+      --chat-template-kwargs '{"preserve_thinking": true}'
