@@ -28,13 +28,10 @@ services:
       --port 8089 
       -ngl 18
       -c 131072
+      --batch-size 32768
       --image-min-tokens 1024
-      --threads 8
-      --threads-batch 8
       -fa on
-      --parallel 1
       --jinja
       --cache-type-k q4_0 
       --cache-type-v q4_0
-      --ctx-checkpoints 1
       --chat-template-kwargs '{"preserve_thinking": true}'
