@@ -1,4 +1,4 @@
-# Linux for Tegra llama cpp
+# Linux for x86 llama cpp
 
 
 Original docker run command
